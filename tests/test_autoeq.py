@@ -15,14 +15,15 @@ def speaker_like_supernova():
 def test_fit_reduces_error_and_respects_limits():
     meas = speaker_like_supernova() + 70          # arbitrary absolute level
     prof, info = fit(meas, strength=1.0)
-    assert info["rms_after"] < info["rms_before"] * 0.5
+    # not all of it: the bass the speaker can't safely play is left alone on purpose
+    assert info["rms_after"] < info["rms_before"] * 0.6
     assert prof.fits_layout()
     for b in prof.bands:
         if b.kind == "peaking":
             assert -9 <= b.gain <= 5
     # it cuts the boom and lifts the presence
     eqr = prof.response(GRID, preamp=False)
-    assert eqr[np.argmin(abs(GRID - 125))] < -3
+    assert eqr[np.argmin(abs(GRID - 125))] < -2
     assert eqr[np.argmin(abs(GRID - 4000))] > 2
     # never boosts the deep bass the speaker cannot play
     assert eqr[np.argmin(abs(GRID - 35))] <= 0.5
@@ -53,7 +54,8 @@ def test_boosts_are_broad_and_away_from_the_edges():
     lo, hi = info["range"]
     for b in prof.bands:
         if b.kind == "peaking" and b.gain > 0:
-            assert b.q <= 1.4 and lo * 1.6 <= b.freq <= hi / 1.3
+            assert b.q <= 1.4 and lo * 2 <= b.freq <= hi / 1.3
+            assert b.freq >= 150 or b.gain <= 3
     eqr = prof.response(GRID, preamp=False)
     assert eqr[np.argmin(abs(GRID - 120))] < -1      # trims the boom (target keeps +3 dB bass)
     assert eqr[np.argmin(abs(GRID - 3500))] > 2.5    # brings the presence back

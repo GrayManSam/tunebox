@@ -86,19 +86,19 @@ class Tunebox(App):
         Binding("2", "tab('outputs')", "Outputs", show=False),
         Binding("3", "tab('measure')", "Measure", show=False),
         Binding("4", "tab('tune')", "Tune", show=False),
-        Binding("right", "gain_up", "gain +", priority=True),
-        Binding("left", "gain_down", "gain -", priority=True),
-        Binding("shift+right,.", "freq_up", "freq +", priority=True),
-        Binding("shift+left,comma", "freq_down", "freq -", priority=True),
-        Binding("equals_sign,plus", "q_up", "Q +", priority=True),
-        Binding("minus", "q_down", "Q -", priority=True),
-        Binding("t", "kind", "type", priority=True),
-        Binding("a", "add_band", "add", priority=True),
-        Binding("x,delete", "del_band", "delete", priority=True),
-        Binding("p", "preamp", "auto preamp", priority=True),
-        Binding("b", "ab", "A/B", priority=True),
-        Binding("s", "save_profile", "save", priority=True),
-        Binding("z", "revert", "revert", priority=True),
+        Binding("right", "gain_up", "gain +", priority=True, show=False),
+        Binding("left", "gain_down", "gain -", priority=True, show=False),
+        Binding("shift+right,.", "freq_up", "freq +", priority=True, show=False),
+        Binding("shift+left,comma", "freq_down", "freq -", priority=True, show=False),
+        Binding("equals_sign,plus", "q_up", "Q +", priority=True, show=False),
+        Binding("minus", "q_down", "Q -", priority=True, show=False),
+        Binding("t", "kind", "type", priority=True, show=False),
+        Binding("a", "add_band", "add", priority=True, show=False),
+        Binding("x,delete", "del_band", "delete", priority=True, show=False),
+        Binding("p", "preamp", "auto preamp", priority=True, show=False),
+        Binding("b", "ab", "A/B", priority=True, show=False),
+        Binding("s", "save_profile", "save", priority=True, show=False),
+        Binding("z", "revert", "revert", priority=True, show=False),
     ]
 
     def __init__(self, cfg: Config) -> None:
@@ -504,9 +504,9 @@ class Tunebox(App):
         d = self.dev()
         live = engine.running() and engine.output_sink() == self.node
         self.query_one("#t-head", Static).update(
-            f"Tuning [b]{d.label(self.cfg) if d else '-'}[/b] · profile '{self.profile_name()}'"
+            f"[b]{d.label(self.cfg) if d else '-'}[/b] · profile {self.profile_name()}"
             " · " + ("[green]live[/]" if live
-                     else "[yellow]not live: press enter on it in Outputs[/]") +
+                     else "[yellow]not live (enter on it in Outputs)[/]") +
             (" · [red]A/B: EQ OFF[/]" if self.ab_off else ""))
         f = measure.GRID
         series = []

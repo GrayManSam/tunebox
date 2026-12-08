@@ -7,7 +7,8 @@ laptop and phone mics are not calibrated.
 
 Boost rules (what a sound engineer would do): boosts stay broad (Q <= 1.4), because narrow
 dips in a room measurement are usually reflections cancelling out, and boosting into them only
-drives the speaker harder. No boosts near the bass limit (excursion) or the top of the range.
+drives the speaker harder. No boosts within an octave of the bass limit, at most +3 dB below
+150 Hz (driver excursion), and none near the top of the range.
 Narrow filters are only allowed as cuts.
 """
 
@@ -59,6 +60,7 @@ def _width_q(r: np.ndarray, i: int, f: np.ndarray) -> float:
 
 
 BOOST_Q_MAX = 1.4
+BASS_BOOST_MAX = 3.0
 CUT_Q_MAX = 6.0
 
 
@@ -67,7 +69,9 @@ def constrain(b: Band, lo: float, hi: float, max_boost: float, max_cut: float) -
     b.gain = float(np.clip(b.gain, -max_cut, max_boost))
     if b.gain > 0:
         b.q = float(np.clip(b.q, 0.5, BOOST_Q_MAX))
-        b.freq = float(np.clip(b.freq, lo * 1.6, hi / 1.3))
+        b.freq = float(np.clip(b.freq, lo * 2, hi / 1.3))      # an octave above the bass limit
+        if b.freq < 150:
+            b.gain = min(b.gain, BASS_BOOST_MAX)                # small drivers: excursion
     else:
         b.q = float(np.clip(b.q, 0.5, CUT_Q_MAX))
         b.freq = float(np.clip(b.freq, max(lo, 20.0), hi))
